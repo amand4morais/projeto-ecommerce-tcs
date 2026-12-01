@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash
 
 from autenticacao import sessao_autenticada
 from banco import obter_conexao
+from estoque import devolver_reservas_do_usuario, operacao_de_estoque
 from validacao import (
     ler_objeto_json,
     validar_id_usuario,
@@ -103,8 +104,9 @@ def alterar_usuario(id_usuario):
 
 @rotas_usuarios.delete("/users/<id_usuario>")
 def excluir_usuario(id_usuario):
-    usuario = buscar_usuario_permitido(id_usuario)
-    conexao = obter_conexao()
-    with conexao:
+    with operacao_de_estoque():
+        usuario = buscar_usuario_permitido(id_usuario)
+        conexao = obter_conexao()
+        devolver_reservas_do_usuario(conexao, usuario["id"])
         conexao.execute("DELETE FROM users WHERE id = ?", (usuario["id"],))
     return "", 204

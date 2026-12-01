@@ -114,6 +114,39 @@ def obter_quantidade(dados):
     return valor
 
 
+def obter_inteiro(dados, campo):
+    if campo not in dados:
+        raise ErroValidacao(f"O campo {campo} é obrigatório.")
+    valor = dados[campo]
+    if not isinstance(valor, int) or isinstance(valor, bool):
+        raise ErroValidacao(f"O campo {campo} deve ser um número inteiro.")
+    return valor
+
+
+def validar_quantidade_reserva(dados):
+    quantidade = obter_inteiro(dados, "quantidade")
+    if not 1 <= quantidade <= QUANTIDADE_MAXIMA:
+        raise ErroValidacao("A quantidade da reserva deve estar entre 1 e 1.000.000.")
+    return quantidade
+
+
+def validar_reserva(dados):
+    produto_id = obter_inteiro(dados, "produtoId")
+    if produto_id < 1:
+        raise ErroValidacao("O produtoId deve ser maior ou igual a 1.")
+    return {"produtoId": produto_id, "quantidade": validar_quantidade_reserva(dados)}
+
+
+def validar_atualizacao_reserva(dados):
+    return validar_quantidade_reserva(dados)
+
+
+def validar_id_reserva(texto):
+    if not PADRAO_ID.fullmatch(texto):
+        raise ErroValidacao("O id da reserva deve ser um número inteiro.")
+    return int(texto)
+
+
 def validar_produto_completo(dados):
     return {
         "nome": validar_nome_produto(obter_texto(dados, "nome")),

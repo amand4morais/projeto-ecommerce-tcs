@@ -32,6 +32,15 @@ CREATE TABLE IF NOT EXISTS products (
     descricao   TEXT NOT NULL,
     quantidade  INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS orders (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    produto_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    quantidade  INTEGER NOT NULL,
+    criada_em   INTEGER NOT NULL,  -- segundos desde 1970 (UTC), já truncados
+    expira_em   INTEGER NOT NULL
+);
 """
 
 

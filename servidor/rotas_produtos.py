@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from autenticacao import sessao_autenticada
 from banco import obter_conexao
+from estoque import operacao_de_estoque
 from rotas_usuarios import ErroRequisicao
 from validacao import ler_objeto_json, validar_id_produto, validar_produto_completo, validar_produto_parcial
 
@@ -48,9 +49,10 @@ def atualizar_produto(id_produto, campos):
 
 @rotas_produtos.get("/products")
 def listar_produtos():
-    sessao_autenticada()
-    produtos = obter_conexao().execute(f"{CONSULTA_PRODUTO} ORDER BY id").fetchall()
-    return jsonify([dados_produto(produto) for produto in produtos])
+    with operacao_de_estoque():
+        sessao_autenticada()
+        produtos = obter_conexao().execute(f"{CONSULTA_PRODUTO} ORDER BY id").fetchall()
+        return jsonify([dados_produto(produto) for produto in produtos])
 
 
 @rotas_produtos.post("/products")
@@ -70,28 +72,30 @@ def cadastrar_produto():
 
 @rotas_produtos.get("/products/<id_produto>")
 def ler_produto(id_produto):
-    sessao_autenticada()
-    return jsonify(dados_produto(buscar_produto(validar_id_produto(id_produto))))
+    with operacao_de_estoque():
+        sessao_autenticada()
+        return jsonify(dados_produto(buscar_produto(validar_id_produto(id_produto))))
 
 
 @rotas_produtos.put("/products/<id_produto>")
 def substituir_produto(id_produto):
-    produto = buscar_produto_para_alterar(id_produto)
-    campos = validar_produto_completo(ler_objeto_json(request))
-    return jsonify(dados_produto(atualizar_produto(produto["id"], campos)))
+    with operacao_de_estoque():
+        produto = buscar_produto_para_alterar(id_produto)
+        campos = validar_produto_completo(ler_objeto_json(request))
+        return jsonify(dados_produto(atualizar_produto(produto["id"], campos)))
 
 
 @rotas_produtos.patch("/products/<id_produto>")
 def alterar_produto(id_produto):
-    produto = buscar_produto_para_alterar(id_produto)
-    campos = validar_produto_parcial(ler_objeto_json(request))
-    return jsonify(dados_produto(atualizar_produto(produto["id"], campos)))
+    with operacao_de_estoque():
+        produto = buscar_produto_para_alterar(id_produto)
+        campos = validar_produto_parcial(ler_objeto_json(request))
+        return jsonify(dados_produto(atualizar_produto(produto["id"], campos)))
 
 
 @rotas_produtos.delete("/products/<id_produto>")
 def excluir_produto(id_produto):
-    produto = buscar_produto_para_alterar(id_produto)
-    conexao = obter_conexao()
-    with conexao:
-        conexao.execute("DELETE FROM products WHERE id = ?", (produto["id"],))
+    with operacao_de_estoque():
+        produto = buscar_produto_para_alterar(id_produto)
+        obter_conexao().execute("DELETE FROM products WHERE id = ?", (produto["id"],))
     return "", 204
