@@ -286,3 +286,12 @@ td.destaque { font-weight: 600; }
   word-break: break-word;
   color: var(--texto);
 }
+
+.canhotos-linha { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 700px) { .canhotos-linha { grid-template-columns: 1fr; } }
+.subtexto { display: block; font-size: 0.8rem; color: var(--apagado); }
+.celula-tempo { min-width: 10rem; }
+.tempo-texto { display: block; font: 700 1rem var(--fonte-dados); color: var(--dourado); }
+.barra-tempo { display: block; height: 6px; margin-top: 4px; border-radius: 999px; background: var(--fundo-elevado); overflow: hidden; }
+.barra-tempo-preenchida { display: block; height: 100%; background: linear-gradient(90deg, var(--roxo), var(--lilas)); transition: width 0.9s linear; }
+.barra-tempo-final .barra-tempo-preenchida { background: var(--coral); }

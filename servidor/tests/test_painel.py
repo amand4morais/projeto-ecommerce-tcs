@@ -9,7 +9,7 @@ from api import criar_api
 from banco import ADM_PADRAO
 from controle_api import ControleAPI
 from log_requisicoes import LIMITE_TEXTO, LogRequisicoes
-from painel import criar_painel
+from painel import criar_painel, ler_reservas_ativas
 
 MARIA = {"nome": "Maria Silva", "email": "maria@exemplo.com", "senha": "Senha123"}
 
@@ -110,6 +110,33 @@ class TestPainel(unittest.TestCase):
         self.assertEqual((dados["requisicoes"], dados["clientes_ativos"]), (1, 1))
         self.assertIsInstance(dados["enderecos"], list)
         self.assertFalse(any(ip.startswith("127.") for ip in dados["enderecos"]))
+
+    def test_pagina_e_rota_de_reservas(self):
+        self.assertIn("linhas-reservas", self.painel.get("/reservas").get_data(as_text=True))
+        self.assertEqual(self.painel.get("/reservas-ativas").get_json(), {"reservas": [], "produtos": []})
+        outro = os.path.join(self.pasta.name, "inexistente.db")
+        self.assertEqual(ler_reservas_ativas(outro, time.time()), {"reservas": [], "produtos": []})
+        self.assertFalse(os.path.exists(outro))
+
+    def test_reservas_ativas_e_estoque_sem_escrever_no_banco(self):
+        self.api.post("/api/v1/users", json=MARIA)
+        adm = {"Authorization": f"Bearer {self.login(ADM_PADRAO['email'], ADM_PADRAO['senha'])['token']}"}
+        maria = {"Authorization": f"Bearer {self.login(MARIA['email'], MARIA['senha'])['token']}"}
+        produto = self.api.post("/api/v1/products", json={"nome": "Pista", "descricao": "", "quantidade": 5}, headers=adm).get_json()["id"]
+        inicio = time.time()
+        with mock.patch("estoque.agora", return_value=inicio):
+            self.api.post("/api/v1/orders", json={"produtoId": produto, "quantidade": 2}, headers=maria)
+        with mock.patch("estoque.agora", return_value=inicio - 100):
+            self.api.post("/api/v1/orders", json={"produtoId": produto, "quantidade": 1}, headers=maria)
+
+        dados = ler_reservas_ativas(self.caminho_banco, inicio + 10)
+        self.assertEqual([(r["quantidade"], r["usuario"], r["produto"]) for r in dados["reservas"]], [(1, "Maria Silva", "Pista"), (2, "Maria Silva", "Pista")])
+        self.assertEqual([r["tempo_restante"] for r in dados["reservas"]], [70, 170])
+        self.assertEqual(dados["produtos"], [{"id": produto, "nome": "Pista", "disponivel": 2, "reservado": 3}])
+
+        depois = ler_reservas_ativas(self.caminho_banco, inicio + 90)
+        self.assertEqual([r["quantidade"] for r in depois["reservas"]], [2])
+        self.assertEqual(depois["produtos"], [{"id": produto, "nome": "Pista", "disponivel": 3, "reservado": 2}])
 
     def test_api_registra_o_que_recebeu_e_respondeu(self):
         self.api.post("/api/v1/users", json=MARIA)

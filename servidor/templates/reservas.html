@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Reservas{% endblock %}
+{% block conteudo %}
+<section class="canhotos canhotos-linha" aria-label="Indicadores de reservas">
+  <div class="canhoto"><span class="canhoto-valor" id="ind-reservas">0</span><span class="canhoto-rotulo">Reservas ativas</span></div>
+  <div class="canhoto"><span class="canhoto-valor" id="ind-unidades">0</span><span class="canhoto-rotulo">Unidades reservadas</span></div>
+  <div class="canhoto"><span class="canhoto-valor" id="ind-esgotados">0</span><span class="canhoto-rotulo">Produtos esgotados</span></div>
+</section>
+
+<section class="ingresso" aria-labelledby="titulo-reservas">
+  <header class="ingresso-topo">
+    <h1 id="titulo-reservas">Reservas ativas</h1>
+    <span class="ingresso-numero">Prazo de 180 s · atualizado a cada 2 s</span>
+  </header>
+  <div class="ingresso-corpo">
+    <p class="aviso erro" id="erro-reservas" hidden></p>
+    <div class="tabela-rolagem">
+      <table>
+        <thead>
+          <tr><th>Nº</th><th>Usuário</th><th>Produto</th><th>Qtd.</th><th>Criada às</th><th>Tempo restante</th></tr>
+        </thead>
+        <tbody id="linhas-reservas">
+          <tr class="vazio"><td colspan="6">Nenhuma reserva ativa no momento.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="ingresso" aria-labelledby="titulo-estoque">
+  <header class="ingresso-topo">
+    <h2 id="titulo-estoque">Estoque por produto</h2>
+    <span class="ingresso-numero">Disponível + reservado</span>
+  </header>
+  <div class="ingresso-corpo">
+    <div class="tabela-rolagem">
+      <table>
+        <thead>
+          <tr><th>Nº</th><th>Produto</th><th>Disponível</th><th>Reservado</th><th>Total</th></tr>
+        </thead>
+        <tbody id="linhas-estoque">
+          <tr class="vazio"><td colspan="5">Nenhum produto cadastrado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='reservas.js') }}"></script>{% endblock %}

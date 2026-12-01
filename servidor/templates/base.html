@@ -19,6 +19,7 @@
       <nav class="menu" aria-label="Páginas do painel">
         <a href="{{ url_for('pagina') }}" {% if pagina == 'visao-geral' %}aria-current="page"{% endif %}>Visão geral</a>
         <a href="{{ url_for('pagina_comunicacao') }}" {% if pagina == 'comunicacao' %}aria-current="page"{% endif %}>Comunicação</a>
+        <a href="{{ url_for('pagina_reservas') }}" {% if pagina == 'reservas' %}aria-current="page"{% endif %}>Reservas</a>
       </nav>
       <p class="selo-api" id="selo-api" data-rodando="false" role="status" aria-live="polite">
         <span class="selo-luz" aria-hidden="true"></span><span id="selo-texto">API parada</span>
