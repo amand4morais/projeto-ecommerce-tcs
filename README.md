@@ -2,7 +2,7 @@
 
 Projeto da disciplina Tecnologias Cliente-Servidor (TADS — UTFPR Ponta Grossa).
 Cliente e servidor se comunicam via HTTP/JSON (REST nível 2), seguindo o
-protocolo da turma: https://github.com/JoseMarra2006/protocolo-cliente-servidor
+protocolo da turma (versão 1.6.0): https://github.com/JoseMarra2006/protocolo-cliente-servidor
 
 ## Tecnologias
 - Python 3.9 ou superior (desenvolvido com 3.14.3)
@@ -42,10 +42,11 @@ python servidor/main.py
 Páginas do painel:
 - **Visão geral** — controle da API, indicadores e a lista de **usuários logados** (atualizada a cada 2 s).
 - **Comunicação** — cada requisição recebida e a resposta enviada (token mascarado), em visão detalhada ou resumo.
+- **Reservas** — reservas ativas com o tempo restante e o estoque de cada produto (disponível e reservado).
 4. Se o Windows perguntar sobre o Firewall, permita o acesso do Python à rede.
 5. Para encerrar: **Parar API** no painel e `Ctrl+C` no terminal.
 
-O banco `servidor/ecommerce.db` é criado automaticamente na primeira execução.
+O banco `servidor/ecommerce.db` é criado automaticamente na primeira execução (a tabela de reservas é acrescentada sozinha a um banco da EP-2).
 Se ele for de uma versão anterior do projeto, a API não inicia e o painel pede para apagá-lo.
 
 ### ADM padrão
@@ -67,11 +68,12 @@ python cliente/main.py
 Páginas do cliente:
 - **Acesso** — conexão (IP, porta, Conectar) e as abas Entrar / Criar conta.
 - **Minha conta** — dados carregados automaticamente, edição e exclusão da própria conta.
-- **Produtos** — consulta do estoque para todos; cadastro, edição e exclusão para o ADM.
+- **Produtos** — consulta do estoque para todos e o botão **Reservar** (3 minutos); cadastro, edição e exclusão para o ADM.
+- **Minhas reservas** — reservas ativas com contagem regressiva, consulta, alteração da quantidade e cancelamento.
 - **Usuários** — só para o ADM: ler, editar e excluir o cadastro de outros usuários.
 
 ## Avaliação
-Veja `docs/ROTEIRO_AVALIACAO.md` (preparação no laboratório, item por item e checklist).
+Veja `docs/ROTEIRO_TESTES_EP3.md` (roteiro completo de testes) e `docs/ROTEIRO_AVALIACAO.md` (preparação no laboratório, item por item e checklist).
 
 ## Testes automatizados
 Na pasta do projeto, com o ambiente virtual ativo:

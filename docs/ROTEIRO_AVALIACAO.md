@@ -1,69 +1,69 @@
-# Roteiro da avaliação — EP-2
+# Roteiro da avaliação — EP-3
 
-Projeto: Serviço de Reserva de Estoque e Pedidos para E-commerce · Protocolo da turma **1.5.0**
+Projeto: Serviço de Reserva de Estoque e Pedidos para E-commerce · Protocolo da turma **1.6.0**
 
 ## 1. Antes do dia
-- [ ] Último commit enviado ao GitHub e **código-fonte entregue ao professor** (OBS 2).
-- [ ] Protocolo da turma entregue (OBS 1) e ainda na versão **1.5.0** no repositório
-      github.com/JoseMarra2006/protocolo-cliente-servidor. Se mudou, revisar antes da avaliação.
-- [ ] Projeto no pendrive ou acessível pelo GitHub (sem a pasta `.venv`).
+- [ ] Último commit no GitHub e **código-fonte entregue ao professor** (OBS 2).
+- [ ] Protocolo da turma entregue (OBS 1) e ainda na versão **1.6.0** no repositório. Se mudou, revisar antes.
+- [ ] Roteiro de testes (`docs/ROTEIRO_TESTES_EP3.md`) executado sem falhas.
+- [ ] Teste com pelo menos um colega nos dois sentidos.
 
 ## 2. Preparação no laboratório
-Na pasta do projeto, pelo PowerShell:
-
 ```powershell
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process Bypass
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-
-1. Se existir um `servidor\ecommerce.db` antigo, apagar (começa limpo, com o ADM padrão).
-2. **Terminal 1:** `python servidor/main.py` → abrir http://127.0.0.1:5000 → porta (ex.: `8080`) → **Iniciar API**.
-   Se o Windows perguntar sobre o Firewall, **permitir**.
+1. Apague um `servidor\ecommerce.db` antigo, se existir (começa limpo, com o ADM padrão).
+2. **Terminal 1:** `python servidor/main.py` → http://127.0.0.1:5000 → porta (ex.: `8080`) → **Iniciar API**. Permitir no Firewall.
 3. Passar aos colegas o IP e a porta do quadro **Informe aos clientes**.
-4. **Terminal 2** (com a `.venv` ativa): `python cliente/main.py` → abrir http://127.0.0.1:5001.
-5. No cliente: IP e porta do servidor a ser testado → **Conectar**.
+4. **Terminal 2:** `python cliente/main.py` → http://127.0.0.1:5001 → IP e porta do servidor avaliado → **Conectar**.
+5. Em servidor de colega, **criar uma conta comum** nele. Com o ADM dele (`adm@teste.com` / `admin123`), cadastrar um produto se não houver nenhum.
 
-ADM padrão (igual em todos os servidores): `adm@teste.com` / `admin123`.
-**Não alterar nem excluir o ADM padrão durante a avaliação.**
+**Não alterar nem excluir o ADM padrão.** Usar sempre **Sair** antes de fechar uma aba.
 
-## 3. Onde mostrar o que foi enviado e recebido
-| Lado | Onde |
+## 3. Onde mostrar
+| O quê | Onde |
 |---|---|
-| Cliente | botão **Comunicação** (canto inferior direito): cada requisição enviada e a resposta recebida |
-| Servidor | página **Comunicação** do painel: o que chegou e o que foi respondido |
-| Servidor (item q) | página **Visão geral** → **Usuários logados** |
+| Enviado e recebido pelo cliente | botão **Comunicação** (canto inferior direito) |
+| Recebido e respondido pelo servidor | painel → **Comunicação** |
+| Usuários logados (item f) | painel → **Visão geral** |
+| Reservas ativas, tempo restante e estoque (itens g–k) | painel → **Reservas** |
 
-## 4. Itens do cliente (a–h)
-Preparação: uma conta comum no servidor avaliado (ex.: `maria@exemplo.com` / `Senha123`).
+## 4. Cliente (a–e) — com uma conta **comum**
+| Item | Onde | O que fazer | Esperado |
+|---|---|---|---|
+| a) interface gráfica | todas | navegar por Acesso, Produtos, Minhas reservas | telas carregam sozinhas, sem terminal |
+| b) criar reserva | Produtos → Consultar → **Reservar** | quantidade e **Reservar** | Minhas reservas com os dados e o **tempo restante** contando (POST /orders → 201) |
+| c) consultar pedido | Minhas reservas → **Consultar** | — | produto, descrição e quantidade (GET /orders/{id} → 200) |
+| d) atualizar reserva | Minhas reservas → **Alterar quantidade** | nova quantidade → Salvar | quantidade nova; prazo não renova (PATCH → 200) |
+| e) cancelar reserva | Minhas reservas → **Cancelar reserva** | confirmar | "Estoque de … atualizado: N" (DELETE → 204, seguido de GET /products/{id}) |
 
-| Item | Login | Onde | O que fazer | Resultado esperado |
-|---|---|---|---|---|
-| a) ler outros usuários | ADM | **Usuários** | lista abre sozinha; **Ver** na linha da conta comum | dados do usuário no painel ao lado (GET /users/{id} → 200) |
-| b) atualizar outros | ADM | **Usuários** | **Editar** → mudar o nome → Salvar | "Usuário atualizado." (PATCH → 200) |
-| c) apagar outros | ADM | **Usuários** | **Excluir** em uma conta comum → confirmar | "Usuário excluído." (DELETE → 204) |
-| d) cadastrar produto | ADM | **Produtos** | **Novo produto** → nome, descrição, quantidade → Cadastrar | "Produto cadastrado." (POST → 201) |
-| e) ler produtos | ADM | **Produtos** | lista abre sozinha; **Consultar** em um produto | estoque em destaque (GET → 200) |
-| f) atualizar produto | ADM | **Produtos** | produto consultado → **Editar** → mudar a quantidade → Salvar | "Produto atualizado." (PATCH → 200) |
-| g) remover produto | ADM | **Produtos** | produto consultado → **Excluir** → confirmar | "Produto excluído." (DELETE → 204) |
-| h) comum consulta estoque | comum | **Produtos** | **Consultar** em um produto | estoque em destaque; sem botões de escrita |
-
-
-## 5. Itens do servidor (i–q)
-O colega usa o cliente dele com o IP e porta. Acompanhar na página **Comunicação** do painel.
-
-| Item | Requisição esperada | Resposta do servidor |
+## 5. Servidor (f–l) — o colega usa o cliente dele com o nosso IP e porta
+| Item | Requisição | Nossa resposta / onde ver |
 |---|---|---|
-| i) enviar dados de outros | GET /users/{id} (ADM) | 200 `{id, nome, email, admin}` |
-| j) atualizar outros | PUT ou PATCH /users/{id} (ADM) | 200 com os dados atualizados |
-| k) apagar outros | DELETE /users/{id} (ADM) | 204 (e as sessões do usuário são encerradas) |
-| l) cadastrar produto | POST /products (ADM) | 201 + `Location: /api/v1/products/{id}` |
-| m) ler produtos | GET /products e GET /products/{id} | 200 |
-| n) atualizar produto | PUT ou PATCH /products/{id} (ADM) | 200 |
-| o) remover produto | DELETE /products/{id} (ADM) | 204 |
-| p) comum consulta estoque | GET /products/{id} (comum) | 200 |
-| q) usuários logados | — | **Visão geral**: quem entra aparece e quem sai some em até 2 s |
+| f) logados | — | Visão geral: entra e sai em até 2 s |
+| g) criar reserva | POST /orders | 201 + `Location`; aparece em **Reservas** e o disponível cai |
+| h) consultar | GET /orders/{id} | 200 com `produto`, `quantidade` e tempo restante |
+| i) atualizar | PUT ou PATCH /orders/{id} | 200; 409 se faltar estoque |
+| j) cancelar | DELETE /orders/{id} | 204; em **Reservas** o disponível volta na hora |
+| k) corrida | vários POST /orders pelo último item | exatamente um 201 e os demais 409; disponível nunca negativo |
+| l) RESTful | todas | recursos (`/orders`, `/products`…), verbos HTTP e códigos corretos; JSON; CORS |
 
-Respostas de erro esperadas (se o professor testar): 401 sem token; 403 para comum em rotas de ADM;
-404 para id inexistente (ADM); 400 para dados inválidos (ex.: quantidade `-1`, `1.5` ou texto); 409 para e-mail repetido.
+Respostas de erro esperadas: 401 sem token; 403 para reserva de outro usuário, inexistente ou expirada
+(inclusive para o ADM); 404 para `produtoId` inexistente; 400 para quantidade 0, negativa, decimal ou texto;
+409 para estoque insuficiente.
+
+**Demonstração do item k:** se o professor pedir, rode
+`python -m unittest discover -s servidor -p "test_concorrencia.py" -v` (20 e 30 clientes simultâneos).
+
+## 6. Se algo der diferente
+**Não alterar o código.** Abrir a gaveta **Comunicação** (ou a página Comunicação do servidor), comparar com o protocolo 1.6.0 e mostrar ao professor de que lado está a divergência.
+"Não foi possível conectar" → conferir IP, porta, API iniciada e Firewall do colega.
+
+## 7. Checklist do momento
+- [ ] Servidor iniciado; IP/porta informados.
+- [ ] Cliente conectado ao servidor avaliado, com uma conta comum.
+- [ ] Painel aberto em **Reservas** e em **Visão geral**.
+- [ ] ADM padrão intacto. Nenhuma alteração de código.
