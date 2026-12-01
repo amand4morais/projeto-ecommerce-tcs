@@ -100,6 +100,13 @@ function lerCampos(formulario, nomes) {
   return Object.fromEntries(nomes.map((nome) => [nome, dados.get(nome)]));
 }
 
+const PADRAO_NUMERO = /^-?\d+(\.\d+)?$/;
+
+function converterNumero(texto) {
+  const valor = texto.trim();
+  return PADRAO_NUMERO.test(valor) ? Number(valor) : texto;
+}
+
 function lerHistorico() {
   const historico = lerArmazenado(CHAVE_COMUNICACAO);
   return Array.isArray(historico) ? historico : [];

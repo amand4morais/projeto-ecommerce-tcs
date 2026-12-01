@@ -33,6 +33,10 @@ def criar_cliente():
     def pagina_produtos():
         return render_template("produtos.html", pagina="produtos", exige_sessao=True)
 
+    @app.get("/reservas")
+    def pagina_reservas():
+        return render_template("reservas.html", pagina="reservas", exige_sessao=True)
+
     @app.get("/usuarios")
     def pagina_usuarios():
         return render_template("usuarios.html", pagina="usuarios", exige_sessao=True, exige_admin=True)

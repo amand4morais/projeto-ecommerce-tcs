@@ -351,3 +351,14 @@ textarea {
 textarea:focus-visible { outline: 3px solid var(--dourado); outline-offset: 2px; }
 .campo-quantidade input { max-width: 12rem; }
 @media (max-width: 520px) { .bilhete { --canhoto: 108px; } }
+
+.bloco-reserva { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--borda); display: grid; gap: 10px; }
+.linha-reserva { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.linha-reserva .campo-quantidade input { max-width: 8rem; }
+.barra-tempo { display: block; height: 6px; margin-top: 8px; border-radius: 999px; background: var(--fundo); overflow: hidden; }
+.barra-tempo-preenchida { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--roxo), var(--lilas)); transition: width 0.9s linear; }
+.barra-tempo-final .barra-tempo-preenchida { background: var(--coral); }
+.barra-grande { height: 10px; margin: -6px 0 18px; }
+.tempo-bilhete { font-size: 1.35rem; }
+#tempo-reserva { font: 700 2.4rem/1 var(--fonte-dados); color: var(--dourado); }
+.cartao-corpo a { color: var(--lilas); }

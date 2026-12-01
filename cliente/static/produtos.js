@@ -9,7 +9,8 @@ const dadosProduto = document.getElementById("dados-produto");
 const formProduto = document.getElementById("form-produto");
 const dialogoExclusao = document.getElementById("dialogo-exclusao-produto");
 const botaoConfirmarExclusao = document.getElementById("botao-confirmar-exclusao-produto");
-const PADRAO_NUMERO = /^-?\d+(\.\d+)?$/;
+const CHAVE_RESERVA_RECENTE = "reserva-recente";
+const formReservar = document.getElementById("form-reservar");
 
 const ehAdmin = obterSessao()?.usuario?.admin === true;
 let produtos = [];
@@ -18,11 +19,6 @@ let modoFormulario = null;
 
 const caminhoDoProduto = (id) => `/products/${encodeURIComponent(String(id))}`;
 const mesmoId = (a, b) => String(a) === String(b);
-
-function converterQuantidade(texto) {
-  const valor = texto.trim();
-  return PADRAO_NUMERO.test(valor) ? Number(valor) : texto;
-}
 
 function textoEstoque(quantidade) {
   if (quantidade === 0) return "Esgotado";
@@ -119,7 +115,7 @@ function atualizarProdutoNaLista(produto) {
   produtos = existe ? produtos.map((p) => (mesmoId(p.id, produto.id) ? { ...p, ...produto } : p)) : [...produtos, produto];
 }
 
-async function consultarProduto(id) {
+async function consultarProduto(id, avisar = true) {
   const resposta = await enviarRequisicao("GET", caminhoDoProduto(id), undefined, true);
   if (!resposta.ok) {
     await tratarFalha(resposta);
@@ -128,11 +124,25 @@ async function consultarProduto(id) {
   selecionado = resposta.corpo && typeof resposta.corpo === "object" ? resposta.corpo : { id };
   atualizarProdutoNaLista(selecionado);
   exibirPainel("ver");
-  mostrarMensagem(`Estoque de ${selecionado.nome ?? `produto ${id}`} consultado no servidor: ${selecionado.quantidade}.`, "sucesso");
+  if (avisar) mostrarMensagem(`Estoque de ${selecionado.nome ?? `produto ${id}`} consultado no servidor: ${selecionado.quantidade}.`, "sucesso");
+}
+
+async function reservarProduto(evento) {
+  evento.preventDefault();
+  const quantidade = converterNumero(lerCampos(formReservar, ["quantidade"]).quantidade);
+  const resposta = await enviarRequisicao("POST", "/orders", { produtoId: selecionado.id, quantidade }, true);
+  if (!resposta.ok) {
+    await tratarFalha(resposta);
+    if (resposta.status === 409) await consultarProduto(selecionado.id, false);
+    return;
+  }
+  const reserva = resposta.corpo && typeof resposta.corpo === "object" ? resposta.corpo : null;
+  if (reserva) salvarArmazenado(CHAVE_RESERVA_RECENTE, { ...reserva, recebidaEm: Date.now() });
+  irPara("/reservas", `Reserva${reserva?.id !== undefined ? ` Nº ${reserva.id}` : ""} criada! Você tem 3 minutos.`);
 }
 
 async function cadastrarProduto(campos) {
-  const corpo = { nome: campos.nome, descricao: campos.descricao, quantidade: converterQuantidade(campos.quantidade) };
+  const corpo = { nome: campos.nome, descricao: campos.descricao, quantidade: converterNumero(campos.quantidade) };
   const resposta = await enviarRequisicao("POST", "/products", corpo, true);
   if (!resposta.ok) {
     await tratarFalha(resposta);
@@ -148,7 +158,7 @@ async function salvarEdicao(campos) {
   const corpo = {};
   if (campos.nome !== (selecionado.nome ?? "")) corpo.nome = campos.nome;
   if (campos.descricao !== (selecionado.descricao ?? "")) corpo.descricao = campos.descricao;
-  if (campos.quantidade !== String(selecionado.quantidade ?? "")) corpo.quantidade = converterQuantidade(campos.quantidade);
+  if (campos.quantidade !== String(selecionado.quantidade ?? "")) corpo.quantidade = converterNumero(campos.quantidade);
   if (Object.keys(corpo).length === 0) {
     mostrarMensagem("Nenhuma alteração para enviar.");
     return;
@@ -198,6 +208,7 @@ botaoNovoProduto.addEventListener("click", () => { mostrarMensagem(""); exibirPa
 document.getElementById("botao-editar-produto").addEventListener("click", () => { mostrarMensagem(""); exibirPainel("editar"); });
 document.getElementById("botao-excluir-produto").addEventListener("click", pedirExclusao);
 document.getElementById("botao-cancelar-produto").addEventListener("click", () => exibirPainel("ver"));
+formReservar.addEventListener("submit", (e) => comBotaoOcupado(e.submitter ?? formReservar.querySelector("button"), () => reservarProduto(e)));
 formProduto.addEventListener("submit", (e) => comBotaoOcupado(e.submitter ?? formProduto.querySelector("button"), () => enviarFormulario(e)));
 document.getElementById("botao-cancelar-exclusao-produto").addEventListener("click", () => dialogoExclusao.close());
 botaoConfirmarExclusao.addEventListener("click", () => comBotaoOcupado(botaoConfirmarExclusao, confirmarExclusao));

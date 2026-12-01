@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Minhas reservas{% endblock %}
+{% block conteudo %}
+<div class="grade-produtos">
+  <section class="cartao" aria-labelledby="titulo-reservas">
+    <header class="cartao-topo">
+      <h1 id="titulo-reservas">Minhas reservas</h1>
+      <button id="botao-atualizar-reservas" type="button" class="botao botao-secundario">Atualizar</button>
+    </header>
+    <div class="cartao-corpo">
+      <p id="dica-reservas" class="apagado">Carregando suas reservas do servidor…</p>
+      <ul id="lista-reservas" class="lista-bilhetes"></ul>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-reserva">
+    <header class="cartao-topo">
+      <h2 id="titulo-reserva">Reserva selecionada</h2>
+      <span class="cartao-detalhe" id="id-reserva"></span>
+    </header>
+    <div class="cartao-corpo">
+      <p id="reserva-vazia" class="apagado">Clique em "Consultar" em uma reserva para ver os detalhes. Para reservar, abra um produto em <a href="{{ url_for('pagina_produtos') }}">Produtos</a>.</p>
+
+      <div id="reserva-ver" hidden>
+        <p class="estoque-destaque"><span id="tempo-reserva">0:00</span><span class="estoque-rotulo">restantes</span></p>
+        <span class="barra-tempo barra-grande"><span class="barra-tempo-preenchida" id="barra-reserva"></span></span>
+        <dl id="dados-reserva" class="lista-dados"></dl>
+
+        <form id="form-quantidade" class="bloco-reserva" novalidate>
+          <p class="rotulo-formulario">Alterar quantidade</p>
+          <div class="linha-reserva">
+            <label class="campo campo-quantidade">Nova quantidade <input name="quantidade" type="text" inputmode="numeric" autocomplete="off"></label>
+            <button type="submit" class="botao botao-principal">Salvar</button>
+          </div>
+        </form>
+        <div class="acoes">
+          <button id="botao-cancelar-reserva" type="button" class="botao botao-perigo">Cancelar reserva</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dialogo-cancelamento" class="dialogo" aria-labelledby="titulo-cancelamento">
+  <h2 id="titulo-cancelamento">Cancelar reserva?</h2>
+  <p id="texto-cancelamento"></p>
+  <div class="acoes acoes-dialogo">
+    <button id="botao-manter-reserva" type="button" class="botao botao-secundario">Manter</button>
+    <button id="botao-confirmar-cancelamento" type="button" class="botao botao-perigo-cheio">Cancelar reserva</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='reservas.js') }}"></script>{% endblock %}

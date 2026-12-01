@@ -93,6 +93,14 @@ class TestEnviar(unittest.TestCase):
         for trecho in ('data-exige-sessao="sim"', 'data-exige-admin="nao"', 'id="lista-produtos"', 'id="form-produto"', "produtos.js"):
             self.assertIn(trecho, pagina)
 
+    def test_pagina_minhas_reservas(self):
+        r = self.cliente.get("/reservas")
+        self.assertEqual(r.status_code, 200)
+        pagina = r.get_data(as_text=True)
+        for trecho in ('data-exige-sessao="sim"', 'id="lista-reservas"', 'id="form-quantidade"', 'id="dialogo-cancelamento"', "reservas.js"):
+            self.assertIn(trecho, pagina)
+        self.assertIn('id="form-reservar"', self.cliente.get("/produtos").get_data(as_text=True))
+
     def test_pagina_usuarios(self):
         r = self.cliente.get("/usuarios")
         self.assertEqual(r.status_code, 200)

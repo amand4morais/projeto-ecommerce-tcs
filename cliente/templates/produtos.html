@@ -27,6 +27,13 @@
       <div id="produto-ver" hidden>
         <p class="estoque-destaque"><span id="estoque-valor">0</span><span class="estoque-rotulo">em estoque</span></p>
         <dl id="dados-produto" class="lista-dados"></dl>
+        <form id="form-reservar" class="bloco-reserva" novalidate>
+          <p class="rotulo-formulario">Reservar por 3 minutos</p>
+          <div class="linha-reserva">
+            <label class="campo campo-quantidade">Quantidade <input name="quantidade" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+            <button type="submit" class="botao botao-principal">Reservar</button>
+          </div>
+        </form>
         <div class="acoes" id="acoes-adm-produto" hidden>
           <button id="botao-editar-produto" type="button" class="botao botao-principal">Editar</button>
           <button id="botao-excluir-produto" type="button" class="botao botao-perigo">Excluir</button>
